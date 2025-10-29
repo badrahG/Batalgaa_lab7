@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="CalendarApp" default="test" basedir=".">
+    
+    <!-- Үндсэн тохиргоо -->
+    <property name="src.dir" value="src/main/java"/>
+    <property name="test.dir" value="src/test/java"/>
+    <property name="build.dir" value="build"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="test.classes.dir" value="${build.dir}/test-classes"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="reports.dir" value="${build.dir}/test-reports"/>
+    <property name="javadoc.dir" value="${build.dir}/javadoc"/>
+    
+    <!-- Classpath тодорхойлох -->
+    <path id="classpath">
+        <fileset dir="${lib.dir}">
+            <include name="**/*.jar"/>
+        </fileset>
+    </path>
+    
+    <path id="test.classpath">
+        <path refid="classpath"/>
+        <pathelement location="${classes.dir}"/>
+        <pathelement location="${test.classes.dir}"/>
+    </path>
+    
+    <!-- Цэвэрлэх -->
+    <target name="clean" description="Build folder-уудыг устгах">
+        <delete dir="${build.dir}"/>
+        <echo message="Цэвэрлэлт хийгдлээ"/>
+    </target>
+    
+    <!-- Folder үүсгэх -->
+    <target name="init" depends="clean">
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${test.classes.dir}"/>
+        <mkdir dir="${reports.dir}"/>
+        <mkdir dir="${javadoc.dir}"/>
+        <echo message="Folder-ууд үүсгэгдлээ"/>
+    </target>
+    
+    <!-- Эх кодыг компайл хийх -->
+    <target name="compile" depends="init" description="Эх кодыг compile хийх">
+        <javac srcdir="${src.dir}" 
+               destdir="${classes.dir}"
+               includeantruntime="false"
+               encoding="UTF-8"
+               source="11"
+               target="11">
+            <classpath refid="classpath"/>
+        </javac>
+        <echo message="Эх код амжилттай compile боллоо"/>
+    </target>
+    
+    <!-- Тест кодыг компайл хийх -->
+    <target name="compile-tests" depends="compile" description="Тест кодыг compile хийх">
+        <javac srcdir="${test.dir}" 
+               destdir="${test.classes.dir}"
+               includeantruntime="false"
+               encoding="UTF-8"
+               source="11"
+               target="11">
+            <classpath refid="test.classpath"/>
+        </javac>
+        <echo message="Тест код амжилттай compile боллоо"/>
+    </target>
+    
+    <!-- Unit тестүүдийг ажиллуулах -->
+    <target name="test" depends="compile-tests" description="JUnit тестүүдийг ажиллуулах">
+        <echo message="JUnit 5 тестүүд эхэллээ..."/>
+        
+        <junitlauncher haltonfailure="no" printsummary="yes">
+            <classpath refid="test.classpath"/>
+            
+            <testclasses outputdir="${reports.dir}">
+                <fileset dir="${test.classes.dir}">
+                    <include name="**/*Test.class"/>
+                </fileset>
+                <listener type="legacy-xml" sendSysOut="true" sendSysErr="true"/>
+                <listener type="legacy-plain" sendSysOut="true" sendSysErr="true"/>
+            </testclasses>
+        </junitlauncher>
+        
+        <echo message="Тестүүд дууслаа! Үр дүн: ${reports.dir}"/>
+    </target>
+    
+    <!-- Javadoc үүсгэх -->
+    <target name="javadoc" depends="compile" description="API баримт бичиг үүсгэх">
+        <javadoc sourcepath="${src.dir}" 
+                 destdir="${javadoc.dir}"
+                 packagenames="calendar.*"
+                 encoding="UTF-8"
+                 charset="UTF-8"
+                 docencoding="UTF-8"
+                 windowtitle="Calendar App API Documentation"
+                 author="true"
+                 version="true"
+                 use="true">
+            <classpath refid="classpath"/>
+            <doctitle><![CDATA[<h1>Calendar Application</h1>]]></doctitle>
+            <bottom><![CDATA[<i>Unit Testing Lab - 2025</i>]]></bottom>
+        </javadoc>
+        <echo message="Javadoc үүссэн: ${javadoc.dir}/index.html"/>
+    </target>
+    
+    <!-- Бүх зүйлийг хийх -->
+    <target name="all" depends="clean, compile, compile-tests, test, javadoc" 
+            description="Бүх зүйлийг дараалалтайгаар хийх">
+        <echo message="Бүх ажил амжилттай дууслаа!"/>
+    </target>
+    
+    <!-- Тусламж -->
+    <target name="help" description="Боломжтой командуудыг харуулах">
+        <echo message="Боломжтой Ant командууд:"/>
+        <echo message="  ant clean        - Build folder устгах"/>
+        <echo message="  ant compile      - Эх код compile хийх"/>
+        <echo message="  ant test         - Unit тестүүд ажиллуулах"/>
+        <echo message="  ant javadoc      - API баримт үүсгэх"/>
+        <echo message="  ant all          - Бүгдийг хийх"/>
+    </target>
+    
+</project>
