@@ -37,6 +37,18 @@ public class CalendarManager {
     }
 
     // --------------------------
+    // GETTERS for rooms and employees
+    // --------------------------
+
+    public Set<String> getRooms() {
+        return new HashSet<>(rooms);
+    }
+
+    public Set<String> getEmployees() {
+        return new HashSet<>(employees);
+    }
+
+    // --------------------------
     // SCHEDULE MEETING
     // --------------------------
 
@@ -108,6 +120,9 @@ public class CalendarManager {
     }
 
     public List<Meeting> getRoomSchedule(String room) {
+        if (room == null) {
+            throw new IllegalArgumentException("Өрөөний нэр null байж болохгүй");
+        }
         List<Meeting> result = new ArrayList<>();
         for (Meeting m : meetings) {
             if (m.getRoom().equals(room)) {
@@ -119,6 +134,9 @@ public class CalendarManager {
     }
 
     public List<Meeting> getPersonSchedule(String person) {
+        if (person == null) {
+            throw new IllegalArgumentException("Хүний нэр null байж болохгүй");
+        }
         List<Meeting> result = new ArrayList<>();
         for (Meeting m : meetings) {
             if (m.getParticipants().contains(person)) {
